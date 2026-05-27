@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include <boost/iterator/iterator_facade.hpp>
+#include <iterator>
 
 #include <vlr-util/util.includes.h>
 #include <vlr-util/ActionOnDestruction.h>
@@ -16,10 +16,23 @@ namespace filesystem {
 class enum_files;
 
 class iterator_FindNextFile
-	: public boost::iterator_facade<iterator_FindNextFile, const WIN32_FIND_DATA*, boost::forward_traversal_tag, const WIN32_FIND_DATA*>
 {
-	friend boost::iterator_core_access;
 	friend enum_files;
+
+public:
+	using iterator_category = std::forward_iterator_tag;
+	using value_type        = const WIN32_FIND_DATA*;
+	using difference_type   = std::ptrdiff_t;
+	using pointer           = value_type*;
+	using reference         = const WIN32_FIND_DATA*;
+
+	reference operator*() const { return dereference(); }
+
+	iterator_FindNextFile& operator++()    { increment(); return *this; }
+	iterator_FindNextFile  operator++(int) { auto tmp = *this; increment(); return tmp; }
+
+	bool operator==(const iterator_FindNextFile& other) const { return equal(other); }
+	bool operator!=(const iterator_FindNextFile& other) const { return !equal(other); }
 
 protected:
 	struct RefCountedDataBlock

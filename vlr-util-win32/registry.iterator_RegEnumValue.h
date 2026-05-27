@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include <boost/iterator/iterator_facade.hpp>
+#include <iterator>
 
 #include <vlr-util/util.includes.h>
 #include <vlr-util/ActionOnDestruction.h>
@@ -24,10 +24,24 @@ struct RegEnumValueResult
 class enum_RegValues;
 
 class iterator_RegEnumValue
-	: public boost::iterator_facade<iterator_RegEnumValue, const RegEnumValueResult&, boost::forward_traversal_tag, const RegEnumValueResult&>
 {
-	friend boost::iterator_core_access;
 	friend enum_RegValues;
+
+public:
+	using iterator_category = std::forward_iterator_tag;
+	using value_type        = RegEnumValueResult;
+	using difference_type   = std::ptrdiff_t;
+	using pointer           = const RegEnumValueResult*;
+	using reference         = const RegEnumValueResult&;
+
+	reference operator*() const { return dereference(); }
+	pointer operator->() const { return &dereference(); }
+
+	iterator_RegEnumValue& operator++()    { increment(); return *this; }
+	iterator_RegEnumValue  operator++(int) { auto tmp = *this; increment(); return tmp; }
+
+	bool operator==(const iterator_RegEnumValue& other) const { return equal(other); }
+	bool operator!=(const iterator_RegEnumValue& other) const { return !equal(other); }
 
 protected:
 	HKEY m_hParentKey = {};

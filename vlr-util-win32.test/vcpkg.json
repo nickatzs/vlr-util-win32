@@ -7,8 +7,6 @@
     },
     "spdlog",
     "gsl-lite",
-    "boost-asio",
-    "boost-program-options",
     "gtest",
     "catch2"
   ]

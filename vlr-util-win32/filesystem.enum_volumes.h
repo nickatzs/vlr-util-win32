@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include <boost/iterator/iterator_facade.hpp>
+#include <iterator>
 
 #include <vlr-util/util.includes.h>
 #include <vlr-util/ActionOnDestruction.h>
@@ -14,9 +14,22 @@ namespace win32 {
 namespace filesystem {
 
 class iterator_volumes
-	: public boost::iterator_facade<iterator_volumes, vlr::tstring, boost::forward_traversal_tag, const vlr::tstring&>
 {
-	friend boost::iterator_core_access;
+public:
+	using iterator_category = std::forward_iterator_tag;
+	using value_type        = vlr::tstring;
+	using difference_type   = std::ptrdiff_t;
+	using pointer           = value_type*;
+	using reference         = const vlr::tstring&;
+
+	reference operator*() const { return dereference(); }
+	auto operator->() const { return &dereference(); }
+
+	iterator_volumes& operator++()    { increment(); return *this; }
+	iterator_volumes  operator++(int) { auto tmp = *this; increment(); return tmp; }
+
+	bool operator==(const iterator_volumes& other) const { return equal(other); }
+	bool operator!=(const iterator_volumes& other) const { return !equal(other); }
 
 protected:
 	struct RefCountedDataBlock

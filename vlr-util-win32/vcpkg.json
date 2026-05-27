@@ -6,8 +6,6 @@
       "name": "fmt"
     },
     "spdlog",
-    "gsl-lite",
-    "boost-asio",
-    "boost-program-options"
+    "gsl-lite"
   ]
 }
